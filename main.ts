@@ -9,7 +9,7 @@ type Draft = { angle: string; text: string };
 
 // Drafts, one distinct angle each. The pick is the first entry in PICK_ORDER.
 const DRAFTS: Draft[] = [
-  { angle: "stealth for no audience", text: "Fridge here. 3:12am. You shut me SO gently so nobody would hear. You live alone." },
+  { angle: "stealth for no audience", text: "Fridge here. 3:12am. You shut me extra gently so nobody would hear. You live alone." },
   { angle: "inventory so you stop checking", text: "3:05am. Saving you a trip: still mustard, 2 eggs, a lemon from August. Go to bed." },
   { angle: "nothing changed in two minutes", text: "3:16am. You opened me, stared, left. Nothing new since 3:14. I checked." },
   { angle: "sniff test witness", text: "3:18am. That yogurt expired in March. You know this. You sniffed it at 1am too." },
@@ -29,6 +29,10 @@ function problems(d: Draft): string[] {
   if (d.text.trim().length === 0) out.push("blank");
   if (chars > GATE_MAX_CHARS) out.push(`${chars} chars > ${GATE_MAX_CHARS}`);
   if (!/\b3:\d\dam\b|\b3am\b/i.test(d.text)) out.push("no 3am stamp");
+  // Criterion 1: the reader must know the fridge is the one talking.
+  if (!/\bfridge\b|\b(me|my)\b|\bI\b/i.test(d.text)) out.push("no fridge voice");
+  const bytes = Buffer.byteLength(d.text, "utf8");
+  if (bytes < 55 || bytes > 95) out.push(`${bytes}B outside the 55-95B sweet spot`);
   return out;
 }
 
